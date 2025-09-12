@@ -14,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Recipe {
     @Id
-    @GeneratedValue(strategy= GenerationType.AUTO)
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
     @Column(name = "recipe_id", length = 35)
     private Long id;
 
