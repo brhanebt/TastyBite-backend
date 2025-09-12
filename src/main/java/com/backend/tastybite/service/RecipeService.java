@@ -6,6 +6,7 @@ import com.backend.tastybite.dto.RecipeUpdateDTO;
 import com.backend.tastybite.model.Recipe;
 import com.backend.tastybite.repo.RecipeRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,62 +15,48 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RecipeService {
     private final RecipeRepository recipeRepository;
+    private final ModelMapper modelMapper;
 
     public RecipeDTO getRecipeById(Long recipeId) {
-        return recipeRepository.findById(recipeId)
-                .map(recipe -> new RecipeDTO(
-                        recipe.getId(),
-                        recipe.getTitle(),
-                        recipe.getDescription(),
-                        recipe.getIngredients(),
-                        recipe.getInstructions(),
-                        recipe.getImageUrl()
-                ))
-                .orElse(null);
+        var recipeOpt = recipeRepository.findById(recipeId);
+        if (recipeOpt.isPresent()) {
+            Recipe recipe = recipeOpt.get();
+            return modelMapper.map(recipe, RecipeDTO.class);
+        } else {
+            return null;
+        }
     }
 
     public RecipeDTO getRecipeByName(String title) {
-        return recipeRepository.findByTitle(title).map(recipe -> new RecipeDTO(
-                recipe.getId(),
-                recipe.getTitle(),
-                recipe.getDescription(),
-                recipe.getIngredients(),
-                recipe.getInstructions(),
-                recipe.getImageUrl()
-        )).orElse(null);
+        var recipeOpt = recipeRepository.findByTitle(title);
+        if (recipeOpt.isPresent()) {
+            Recipe recipe = recipeOpt.get();
+            return modelMapper.map(recipe, RecipeDTO.class);
+        } else {
+            return null;
+        }
     }
 
     public List<RecipeDTO> getAllRecipes() {
-        return recipeRepository.findAll().stream().map(recipe -> new RecipeDTO(
-                recipe.getId(),
-                recipe.getTitle(),
-                recipe.getDescription(),
-                recipe.getIngredients(),
-                recipe.getInstructions(),
-                recipe.getImageUrl()
-        )).toList();
+
+        var recipes = recipeRepository.findAll();
+        if (recipes.isEmpty()) {
+            return List.of();
+        } else {
+            return recipes.stream()
+                    .map(recipe -> modelMapper.map(recipe, RecipeDTO.class))
+                    .toList();
+        }
     }
 
     public RecipeDTO saveRecipe(RecipeSaveDTO recipeSaveDTO) {
-        var recipe = recipeRepository.save(new Recipe(
-                null,
-                recipeSaveDTO.getTitle(),
-                recipeSaveDTO.getDescription(),
-                recipeSaveDTO.getIngredients(),
-                recipeSaveDTO.getInstructions(),
-                recipeSaveDTO.getImageUrl()
-        ));
-        return new RecipeDTO(
-                recipe.getId(),
-                recipe.getTitle(),
-                recipe.getDescription(),
-                recipe.getIngredients(),
-                recipe.getInstructions(),
-                recipe.getImageUrl()
-        );
+        var newRecipe = modelMapper.map(recipeSaveDTO, Recipe.class);
+        var savedRecipe = recipeRepository.save(newRecipe);
+        return modelMapper.map(savedRecipe, RecipeDTO.class);
     }
 
     public RecipeDTO updateRecipe(RecipeUpdateDTO recipeUpdateDTO) {
+
         var existingRecipeOpt = recipeRepository.findById(recipeUpdateDTO.getId());
         if (existingRecipeOpt.isPresent()) {
             var existingRecipe = existingRecipeOpt.get();
@@ -80,14 +67,7 @@ public class RecipeService {
             existingRecipe.setImageUrl(recipeUpdateDTO.getImageUrl());
 
             var updatedRecipe = recipeRepository.save(existingRecipe);
-            return new RecipeDTO(
-                    updatedRecipe.getId(),
-                    updatedRecipe.getTitle(),
-                    updatedRecipe.getDescription(),
-                    updatedRecipe.getIngredients(),
-                    updatedRecipe.getInstructions(),
-                    updatedRecipe.getImageUrl()
-            );
+            return modelMapper.map(updatedRecipe, RecipeDTO.class);
         } else{
             var newRecipe = recipeRepository.save(new Recipe(
                     null,
@@ -97,14 +77,7 @@ public class RecipeService {
                     recipeUpdateDTO.getInstructions(),
                     recipeUpdateDTO.getImageUrl()
             ));
-            return new RecipeDTO(
-                    newRecipe.getId(),
-                    newRecipe.getTitle(),
-                    newRecipe.getDescription(),
-                    newRecipe.getIngredients(),
-                    newRecipe.getInstructions(),
-                    newRecipe.getImageUrl()
-            );
+            return modelMapper.map(newRecipe, RecipeDTO.class);
         }
     }
 
