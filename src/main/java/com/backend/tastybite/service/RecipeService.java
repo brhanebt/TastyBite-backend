@@ -1,5 +1,6 @@
 package com.backend.tastybite.service;
 
+import com.backend.tastybite.config.RecipeMapper;
 import com.backend.tastybite.dto.RecipeDTO;
 import com.backend.tastybite.dto.RecipeSaveDTO;
 import com.backend.tastybite.dto.RecipeUpdateDTO;
@@ -16,6 +17,7 @@ import java.util.List;
 public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final ModelMapper modelMapper;
+    private final RecipeMapper recipeMapper;
 
     public RecipeDTO getRecipeById(Long recipeId) {
         var recipeOpt = recipeRepository.findById(recipeId);
@@ -50,7 +52,8 @@ public class RecipeService {
     }
 
     public RecipeDTO saveRecipe(RecipeSaveDTO recipeSaveDTO) {
-        var newRecipe = modelMapper.map(recipeSaveDTO, Recipe.class);
+        var newRecipe = recipeMapper.recipeSaveDtoToRecipe(recipeSaveDTO);
+        //var newRecipe = modelMapper.map(recipeSaveDTO, Recipe.class);
         var savedRecipe = recipeRepository.save(newRecipe);
         return modelMapper.map(savedRecipe, RecipeDTO.class);
     }
