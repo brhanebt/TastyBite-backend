@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/recipes")
+@CrossOrigin(origins = "http://localhost:4200", methods = {RequestMethod.DELETE, RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH})
 public class RecipeController {
     private final RecipeService recipeService;
 
@@ -40,7 +41,7 @@ public class RecipeController {
         return recipeService.updateRecipe(recipeUpdateDTO);
     }
 
-    @DeleteMapping("{recipeId}")
+    @DeleteMapping("/{recipeId}")
     public void deleteRecipe(@PathVariable Long recipeId) {
         recipeService.deleteRecipe(recipeId);
     }
